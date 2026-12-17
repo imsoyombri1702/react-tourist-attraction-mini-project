@@ -1,0 +1,14 @@
+.results {
+  display: grid;
+  gap: 34px;
+}
+
+.status-message {
+  margin: 22px 0;
+  color: #858585;
+  text-align: center;
+}
+
+.error-message {
+  color: #b42318;
+}

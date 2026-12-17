@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  background: #fff;
+  color: #222;
+  font-family: "Prompt", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
