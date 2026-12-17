@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./TripCard.css";
 
 // จำกัด description ไม่เกิน maxLength ตัวอักษร โดยสงวน 1 ตำแหน่งให้เครื่องหมาย …
@@ -18,15 +18,39 @@ export function TripCard({ trip, onSelectTag }) {
   const [coverPhoto, ...additionalPhotos] = trip.photos;
   // copyStatus เป็น state เฉพาะการ์ดนี้ ใช้แจ้งผลการคัดลอก URL
   const [copyStatus, setCopyStatus] = useState("");
+  // เก็บ id ของ timer ไว้ยกเลิกข้อความแจ้งเตือนก่อนหน้าหรือเมื่อการ์ดถูกถอดออก
+  const copyStatusTimeout = useRef(null);
 
-  // trip.url มาจาก API; Clipboard API คัดลอก URL เดียวกับลิงก์อ่านรายละเอียด
+  // ยกเลิก timer ที่ยังทำงาน เพื่อไม่ให้ timer เก่าลบข้อความแจ้งเตือนรอบใหม่
+  const clearCopyStatusTimeout = () => {
+    if (copyStatusTimeout.current !== null) {
+      window.clearTimeout(copyStatusTimeout.current);
+      copyStatusTimeout.current = null;
+    }
+  };
+
+  // React เรียก cleanup นี้เมื่อ TripCard ถูกถอดออกจากหน้าจอ
+  useEffect(() => clearCopyStatusTimeout, []);
+
+  // แสดงผลคัดลอกชั่วคราว แล้วซ่อนข้อความอัตโนมัติหลัง 2 วินาที
+  const showCopyStatus = (message) => {
+    clearCopyStatusTimeout();
+    setCopyStatus(message);
+    copyStatusTimeout.current = window.setTimeout(() => {
+      setCopyStatus("");
+      copyStatusTimeout.current = null;
+    }, 2000);
+  };
+
+  // ใช้ trip.url จาก API เป็น URL ที่คัดลอก; แจ้งทั้งกรณีสำเร็จและ Clipboard API ปฏิเสธคำขอ
   const copyTripLink = async () => {
+    clearCopyStatusTimeout();
     setCopyStatus("");
     try {
       await navigator.clipboard.writeText(trip.url);
-      setCopyStatus("คัดลอกลิงก์แล้ว");
+      showCopyStatus("คัดลอกลิงก์แล้ว");
     } catch (copyError) {
-      setCopyStatus(
+      showCopyStatus(
         copyError instanceof Error
           ? `คัดลอกลิงก์ไม่สำเร็จ: ${copyError.message}`
           : "คัดลอกลิงก์ไม่สำเร็จ",
